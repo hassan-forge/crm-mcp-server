@@ -55,7 +55,7 @@ docker run -p 3000:3000 crm-mcp-console
 | `add_note` | write | Add a note to a contact, signed with the AI's name |
 | `update_deal_stage` | write | Move a deal to another stage, with a reason |
 
-## Guardrails
+## Security and guardrails
 
 Every default is the safe one, and a team widens access on purpose:
 
@@ -66,6 +66,8 @@ Every default is the safe one, and a team widens access on purpose:
 - **Personal data.** Phone numbers are hidden unless `CRM_EXPOSE_PHONE=true`.
 - **Audit log.** Every call is recorded with its actor, arguments and outcome (`ok`, `refused` or `error`), and written to a JSONL file when `AUDIT_LOG` is set. Note text is not copied into the log.
 - **Tool hints.** Read tools carry `readOnlyHint`, so MCP clients can skip the confirmation prompt for them and still ask before writes.
+- **No open port.** The server speaks MCP over stdio, so it runs as a child process of the client and is not reachable over the network.
+- **The web console has no login.** It is a local testing tool; run it on your own machine or behind SSO.
 
 ## Project layout
 
