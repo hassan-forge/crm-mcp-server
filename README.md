@@ -67,6 +67,27 @@ Every default is the safe one, and a team widens access on purpose:
 - **Audit log.** Every call is recorded with its actor, arguments and outcome (`ok`, `refused` or `error`), and written to a JSONL file when `AUDIT_LOG` is set. Note text is not copied into the log.
 - **Tool hints.** Read tools carry `readOnlyHint`, so MCP clients can skip the confirmation prompt for them and still ask before writes.
 
+## Project layout
+
+```
+src/
+├── index.ts     entry point: reads config, starts the stdio transport
+├── server.ts    MCP tool definitions and handlers
+├── policy.ts    read-only / read-write modes, deal limits, which tools are exposed
+├── crm.ts       CrmProvider interface and the in-memory CRM used for the demo
+└── audit.ts     JSONL audit log of every call, including refused ones
+data/crm.json    sample contacts, deals and notes
+test/            19 tests through a real MCP client
+web/             Next.js console that drives the server over stdio
+```
+
+## What's deliberately not here
+
+- **No real CRM bundled.** The `CrmProvider` interface is the seam; HubSpot, Pipedrive or Salesforce plug in there (see "Connecting a real CRM").
+- **No delete tools.** An AI should never remove CRM records. A person does that in the CRM itself.
+- **No HTTP transport.** Stdio is what Claude Desktop and Claude Code use for local servers, and it keeps credentials on the user's machine.
+- **No persistence for the demo data.** Changes live in memory, so every run starts from the same pipeline.
+
 ## Use it with Claude Desktop or Claude Code
 
 ```bash
@@ -143,6 +164,15 @@ npm run dev        # run from source with tsx
 ```
 
 CI runs the type check, tests and build on Node 20 and 22, and type-checks and builds the web console.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| Claude only sees three tools | The server is in read-only mode, which is the default. Set `CRM_MODE=read-write` to expose the write tools |
+| A deal update is refused | It is above the write limit or tries to close a deal. That is the policy; a person makes those changes |
+| The web console says the MCP server was not found | Run `npm run build` in the repository root first; the console starts `dist/index.js` |
+| Nothing appears in the audit log | Set `AUDIT_LOG` to a writable file path |
 
 ## License
 
